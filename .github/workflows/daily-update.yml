@@ -1,0 +1,32 @@
+name: Daily Profile Update
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC
+    - cron: '0 0 * * *'
+  # Allows you to run the workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update timestamp in README
+        run: |
+          CURRENT_DATE=$(date -u +"%Y-%m-%d %H:%M UTC")
+          sed -i '/Last automated update:/d' README.md
+          echo "Last automated update: $CURRENT_DATE" >> README.md
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: daily automated update"
+          git push
